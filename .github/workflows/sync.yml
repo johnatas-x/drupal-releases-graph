@@ -1,0 +1,40 @@
+name: Sync release dates
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Every Monday, 06:00 UTC.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync releases.csv from endoflife.date
+        run: python sync_releases.py
+
+      - name: Regenerate example chart
+        run: |
+          pip install -r requirements.txt
+          python drupal_releases_graph.py -o graph_example.png
+
+      - name: Commit and push
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet releases.csv; then
+            message="Update example chart"
+          else
+            message="Sync release dates from endoflife.date"
+          fi
+          git commit -am "$message"
+          git push

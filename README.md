@@ -1,81 +1,85 @@
 # Drupal Releases Lifecycle Graph
 
-This Python script generates a visual timeline of the maintenance and security lifecycle for recent **Drupal versions (10.3 to 11.3)** using color-coded horizontal bars.
+Generate a timeline of the support lifecycle of **Drupal core minor versions** (active support → security fixes only → end of life), to help teams anticipate upgrades.
 
-- ✅ **Green**: The version is actively maintained.
-- 🟡 **Yellow**: Security fixes only.
-- 🔴 **Red**: The version is no longer supported.
-- 📍 A vertical dotted line indicates **today's date**.
-- ⏳ Versions are sorted chronologically (oldest at the top).
-- ⚠️ **Future dates are estimates** and will be updated when official release/support dates are confirmed by the Drupal team.
+![Example output](graph_example.png)
 
-## 📸 Output
+## Features
 
-The chart displays:
-- The version number on the left, with a background color matching the current support level.
-- A time-based X-axis labeled in **French**, showing the month and year.
-- Faded bars for phases **that are in the past**, to visually distinguish historical from current/future periods.
-- A legend in the **top-right corner**.
+- 🟩 **Active support** and 🟨 **security fixes only** phases for each minor version.
+- 🏷️ Version badge colored by its **current** status (active, security only, end of life, not released yet).
+- ▨ **Estimated dates** (not yet announced by the Drupal team) are drawn **hatched**; end-of-life date shown next to each supported version (`~` = estimate).
+- 📍 Dashed line for **today**; past phases are faded.
+- 🌍 **French** or **English** labels.
+- 🎯 Choose the **first and last versions** to display.
+- 💾 Preview window or export to **PNG / SVG / PDF**.
 
-> 🖼️ An example of the final output is available at the root of the repository as `graph_example.png`.
+## Installation
 
-## 🛠️ Requirements
-
-Ensure Python and required libraries are installed.
-
-### Step-by-step installation on Ubuntu <ins>example</ins>:
+Requires Python 3.9+.
 
 ```bash
-# Install Python.
-sudo apt update
-sudo apt install python3
-sudo apt install python3-pip
-sudo apt install python3.12-venv
-
-# Create and activate a virtual environment.
 python3 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-# Install required Python packages.
-pip install matplotlib pandas
+## Usage
 
-# Run the script.
+```bash
+# Preview window, English: 2 previous release cycles, supported versions and the next cycle.
 python drupal_releases_graph.py
 
-# Deactivate the virtual environment when done.
-deactivate
+# French, versions 10.3 to 12.0, exported to PNG.
+python drupal_releases_graph.py --lang fr --first 10.3 --last 12.0 -o drupal.png
+
+# Vector export.
+python drupal_releases_graph.py -o drupal.svg
 ```
 
-## 🖼️ Output Behavior
+| Option | Description | Default |
+|---|---|---|
+| `--lang {en,fr}` | Chart language | `en` |
+| `--past N` | Number of ended release cycles shown before the supported ones | `2` |
+| `--first VERSION` | First version displayed (e.g. `10.3`), overrides `--past` | |
+| `--future N` | Number of upcoming release cycles shown | `1` |
+| `--last VERSION` | Last version displayed (e.g. `12.0`), overrides `--future` | |
+| `-o, --output FILE` | Save to file (`.png`, `.svg`, `.pdf`) instead of opening a preview | preview |
+| `--data FILE` | CSV data file | `releases.csv` |
+| `--today YYYY-MM-DD` | Reference date (to reproduce a chart at a given date) | today |
+| `--dpi N` | Resolution for raster exports | `200` |
 
-By default, the script will **open a preview window** showing the generated chart.  
-This allows you to tweak the layout and manually export it if needed.
+Versions are grouped by **release cycle** (minors released together, e.g. 10.5 and 11.2 in June 2025), oldest first, Drupal 10 before Drupal 11 within a cycle. `--first`/`--last` select whole cycles: `--first 10.5` also shows 11.2.
 
-To **automatically export the chart as a PNG without preview**, edit the file:
+## Updating the data
 
-- **Comment out** the preview line:
-  ```python
-  plt.show()
-  ```
-- **Uncomment** the PNG export lines:
-  ```python
-  plt.savefig("drupal_versions_lifecycle.png", dpi=300)
-  print("✅ File saved: drupal_versions_lifecycle.png")
-  ```
+All dates live in [`releases.csv`](releases.csv), based on the official [Drupal core release schedule](https://www.drupal.org/about/core/policies/core-release-cycles/schedule):
 
-These lines are located near the end of the script (`drupal_releases_graph.py`, around line 137).
-
-## 📂 Output File
-
-When the preview is disabled, the chart will be saved as:
-
-```
-drupal_versions_lifecycle.png
+```csv
+version,release,active_end,security_end
+11.4,2026-07-01,2026-12-09,2027-04-21
+12.0,2026-12-09,~2027-06-16,~2027-12-08
 ```
 
-in the same directory as the script.
+- Dates are ISO (`YYYY-MM-DD`).
+- Prefix a date with `~` when it is an **estimate**; remove the `~` once the date is announced.
+- `active_end` is usually the release of the next minor version.
 
-## 📌 Notes
+### Automatic sync
 
-- This chart can help teams anticipate version transitions and end-of-life deadlines.
-- If you'd like to generate an SVG version or change language settings, feel free to adapt the script.
+`sync_releases.py` (standard library only) updates `releases.csv` from the [endoflife.date API](https://endoflife.date/drupal):
+
+```bash
+python sync_releases.py --dry-run   # show changes
+python sync_releases.py             # apply them
+```
+
+- A **confirmed** date (no `~`) is never overwritten.
+- An **estimated** date is confirmed with the API date once that date is past.
+- New versions are added; their future dates are marked as estimated.
+
+A [GitHub Actions workflow](.github/workflows/sync.yml) runs it every Monday (or manually), regenerates `graph_example.png` and commits the result to the default branch.
+
+## License
+
+[MIT](LICENSE)

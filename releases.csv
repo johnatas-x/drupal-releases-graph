@@ -1,0 +1,28 @@
+# Drupal core minor versions lifecycle.
+# Source: https://www.drupal.org/about/core/policies/core-release-cycles/schedule
+#
+# Columns:
+#   version       minor version (e.g. 11.3)
+#   release       release date of x.y.0
+#   active_end    end of active support (usually the next minor release)
+#   security_end  end of security support
+#
+# Dates are ISO (YYYY-MM-DD). Prefix a date with "~" when it is an estimate
+# (not yet announced): it will be drawn hatched on the chart.
+version,release,active_end,security_end
+10.0,2022-12-15,2023-06-21,2023-12-15
+10.1,2023-06-22,2023-12-15,2024-06-20
+10.2,2023-12-15,2024-06-20,2024-12-17
+10.3,2024-06-20,2024-12-17,2025-06-16
+10.4,2024-12-17,2025-06-18,2025-12-17
+10.5,2025-06-18,2025-12-17,2026-07-01
+10.6,2025-12-17,2026-07-01,2026-12-09
+11.0,2024-08-02,2024-12-16,2025-06-16
+11.1,2024-12-16,2025-06-18,2025-12-17
+11.2,2025-06-18,2025-12-17,2026-07-01
+11.3,2025-12-17,2026-07-01,2026-12-09
+11.4,2026-07-01,2026-12-09,2027-04-21
+11.5,2026-12-09,~2027-06-16,~2027-12-08
+11.6,~2027-06-16,~2027-12-08,~2028-06-14
+12.0,2026-12-09,~2027-06-16,~2027-12-08
+12.1,~2027-06-16,~2027-12-08,~2028-06-14

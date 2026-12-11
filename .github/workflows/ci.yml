@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Render charts
+        run: |
+          python drupal_releases_graph.py -o /tmp/en.png
+          python drupal_releases_graph.py --lang fr --first 10.0 -o /tmp/fr.svg
